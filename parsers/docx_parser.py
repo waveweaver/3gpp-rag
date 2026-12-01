@@ -294,6 +294,15 @@ class DocxParser:
                 # Wrap element in a python-docx Paragraph to access .style
                 from docx.text.paragraph import Paragraph as DocxParagraph
                 para_obj = DocxParagraph(element, doc)
+
+                # ── Table of contents ─────────────────────────────────────────
+                # TOC lines ("5.4.4<tab>Scheduling Request<tab>87") look like numbered
+                # clause headings to the regex fallback and created fake sections with
+                # the page number in the heading. They carry no specification text.
+                style_name = para_obj.style.name if para_obj.style is not None else ""
+                if style_name.upper().startswith("TOC"):
+                    continue
+
                 is_hdg, hdg_source = self._is_heading(para_obj)
 
                 if is_hdg:

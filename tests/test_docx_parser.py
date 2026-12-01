@@ -61,3 +61,23 @@ def test_chunk_ids_are_deterministic(tmp_path):
     a = DocxParser().process_document(path, spec_id="x")
     b = DocxParser().process_document(path, spec_id="x")
     assert [c["chunk_id"] for c in a] == [c["chunk_id"] for c in b]
+
+
+def test_table_of_contents_lines_do_not_become_sections(tmp_path):
+    doc = Document()
+    toc = doc.styles.add_style("TOC 3", 1)  # paragraph style, as in 3GPP templates
+    line = doc.add_paragraph(style=toc)
+    line.add_run("5.4.4")
+    line.add_run().add_tab()
+    line.add_run("Scheduling Request")
+    line.add_run().add_tab()
+    line.add_run("87")
+    h = doc.add_paragraph(style="Heading 3")
+    h.add_run("5.4.4")
+    h.add_run().add_tab()
+    h.add_run("Scheduling Request")
+    doc.add_paragraph("The Scheduling Request (SR) is used for requesting UL-SCH resources.")
+    path = tmp_path / "38321-j40.docx"
+    doc.save(path)
+    chunks = DocxParser().process_document(str(path), spec_id="38321-j40")
+    assert {c["section"] for c in chunks} == {"5.4.4 Scheduling Request"}
