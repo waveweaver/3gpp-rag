@@ -89,7 +89,10 @@ def main() -> None:
 
     pd.DataFrame(summaries).to_csv(out / "summary.csv", index=False)
     pd.DataFrame(per_q).to_csv(out / "per_question.csv", index=False)
+    import torch
+
     meta["python"] = platform.python_version()
+    meta["device"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     meta["chunks"] = len(chunks)
     (out / "run_metadata.json").write_text(json.dumps(meta, indent=2))
 

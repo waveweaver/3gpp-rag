@@ -58,8 +58,9 @@ class Dense:
 
         torch.set_num_threads(4)
         self.name = model_id.split("/")[-1]
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model = SentenceTransformer(model_id, revision=REVISIONS.get(model_id),
-                                         device="cpu")
+                                         device=self.device)
         # 256 tokens covers most of a 1,500-character chunk (~350 tokens) and keeps CPU
         # encoding of the corpus to hours rather than a day; see the README.
         self.model.max_seq_length = max_seq_length
@@ -118,9 +119,10 @@ class Reranked:
         self.tok = AutoTokenizer.from_pretrained(model_id, revision=rev)
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model = AutoModelForSequenceClassification.from_pretrained(model_id, revision=rev)
         self.model.config.pad_token_id = self.tok.pad_token_id
-        self.model.eval()
+        self.model.to(self.device).eval()
         self.name = f"{first.name} -> rerank({model_id.split('/')[-1]}, top {depth})"
 
     def search(self, query: str, k: int) -> list[int]:
@@ -131,7 +133,7 @@ class Reranked:
         for i in range(0, len(cand), 8):
             pairs = [[query, self.chunks[j].text] for j in cand[i:i + 8]]
             enc = self.tok(pairs, padding=True, truncation=True, max_length=512,
-                           return_tensors="pt")
+                           return_tensors="pt").to(self.device)
             with torch.no_grad():
                 scores.extend(self.model(**enc).logits.view(-1).tolist())
         order = np.argsort(-np.array(scores))
