@@ -1,0 +1,48 @@
+{"id": "mac-01", "spec": "38321", "gold": ["5.1.5"], "question": "Which timer does the MAC entity run after sending Msg3 while it waits to learn whether contention was resolved?"}
+{"id": "mac-02", "spec": "38321", "gold": ["5.1.4"], "question": "After sending a random access preamble, during which window does the UE monitor the PDCCH for the network's reply?"}
+{"id": "mac-03", "spec": "38321", "gold": ["5.2"], "question": "Which per-TAG timer decides how long serving cells are treated as uplink synchronised?"}
+{"id": "mac-04", "spec": "38321", "gold": ["5.4.4"], "question": "How does a UE with new uplink data but no grant ask the gNB for resources, and how many times may it retry before falling back to random access?"}
+{"id": "mac-05", "spec": "38321", "gold": ["5.4.5"], "question": "Which timers control periodic and retransmitted reports of how much uplink data the UE has waiting?"}
+{"id": "mac-06", "spec": "38321", "gold": ["5.4.6"], "question": "What is the difference between Type 1 and Type 2 power headroom?"}
+{"id": "mac-07", "spec": "38321", "gold": ["5.7"], "question": "How does a connected UE reduce PDCCH monitoring using on-duration and inactivity timers?"}
+{"id": "mac-08", "spec": "38321", "gold": ["5.9"], "question": "Which timer deactivates a secondary cell after a period without activity on it?"}
+{"id": "mac-09", "spec": "38321", "gold": ["5.12"], "question": "What does the MAC entity do when upper layers request a reset, for example with the soft buffers of the HARQ processes?"}
+{"id": "mac-10", "spec": "38321", "gold": ["5.17"], "question": "How does MAC count indications from the physical layer to declare that the serving beam has failed?"}
+{"id": "mac-11", "spec": "38321", "gold": ["5.19"], "question": "Which timer sends the UE out of RRC_CONNECTED when no user data has been sent or received for a while?"}
+{"id": "mac-12", "spec": "38321", "gold": ["5.21.2"], "question": "How does the UE detect repeated listen-before-talk failures on an uplink bandwidth part in unlicensed spectrum?"}
+{"id": "mac-13", "spec": "38321", "gold": ["6.1.3.4"], "question": "How many bits does the TAG identity occupy in the control element that adjusts uplink timing?"}
+{"id": "mac-14", "spec": "38321", "gold": ["5.4.3.1.1"], "question": "Which per-logical-channel parameters, such as the prioritised bit rate and bucket size duration, does RRC configure for uplink prioritisation?"}
+{"id": "mac-15", "spec": "38321", "gold": ["5.3.2.1"], "question": "How many HARQ entities does the MAC have for downlink, and where is the number of parallel HARQ processes specified?"}
+{"id": "idle-01", "spec": "38304", "gold": ["5.2.3.2"], "question": "What conditions on Srxlev and Squal must a cell satisfy for the UE to select it?"}
+{"id": "idle-02", "spec": "38304", "gold": ["5.2.4.6"], "question": "How are the serving cell and neighbour cells ranked for intra-frequency reselection, including the hysteresis and offsets?"}
+{"id": "idle-03", "spec": "38304", "gold": ["5.2.4.7.1"], "question": "Which broadcast parameters decide when an idle UE is in medium or high mobility state, based on how many reselections it made?"}
+{"id": "idle-04", "spec": "38304", "gold": ["7.1"], "question": "How does an idle UE work out which radio frame and which occasion to monitor for paging?"}
+{"id": "idle-05", "spec": "38304", "gold": ["5.3.1"], "question": "How does the MIB tell the UE that a cell must not be camped on?"}
+{"id": "idle-06", "spec": "38304", "gold": ["5.2.4.9.1"], "question": "When may a stationary or slow UE relax its neighbour cell measurements, based on how much Srxlev has changed?"}
+{"id": "idle-07", "spec": "38304", "gold": ["7.4"], "question": "How is paging handled when the UE is configured with an extended DRX cycle for core-network or RAN paging?"}
+{"id": "idle-08", "spec": "38304", "gold": ["5.2.4.10"], "question": "Can a UE autonomously search for closed access group cells during reselection?"}
+{"id": "idle-09", "spec": "38304", "gold": ["5.2.4.5"], "question": "When does the UE reselect to a higher-priority frequency or another RAT using the Squal thresholds?"}
+{"id": "nr-01", "spec": "38300", "gold": ["6.10"], "question": "Why can a UE use a bandwidth smaller than the cell bandwidth, and which of its properties can be changed?"}
+{"id": "nr-02", "spec": "38300", "gold": ["9.2.6"], "question": "Which events trigger the random access procedure in NR?"}
+{"id": "nr-03", "spec": "38300", "gold": ["9.2.8"], "question": "How does the gNB configure beam failure detection reference signals and how does the UE recover?"}
+{"id": "nr-04", "spec": "38300", "gold": ["15.4.2.4"], "question": "Which extra triggering conditions can a UE use for conditional handover when the source cell is saving energy, for example with cell DTX/DRX?"}
+{"id": "nr-05", "spec": "38300", "gold": ["22.3"], "question": "What restrictions apply to predicting CSI with an AI/ML model compared with AI/ML beam management?"}
+{"id": "nr-06", "spec": "38300", "gold": ["22.4"], "question": "Where are model training and inference located for AI/ML-assisted positioning with a gNB-side model?"}
+{"id": "nr-07", "spec": "38300", "gold": ["9.2.10"], "question": "With extended DRX in RRC_INACTIVE, which kinds of paging does the UE monitor?"}
+{"id": "nr-08", "spec": "38300", "gold": ["6.7"], "question": "With carrier aggregation, how many hybrid-ARQ entities are used per serving cell?"}
+{"id": "core-01", "spec": "23501", "gold": ["5.7.2.1"], "question": "What is a 5QI and what does it point to?"}
+{"id": "core-02", "spec": "23501", "gold": ["5.7.4"], "question": "Where are the standardized 5QI values mapped to resource type, priority, delay budget and error rate?"}
+{"id": "core-03", "spec": "23501", "gold": ["5.6.9.3"], "question": "Which network function chooses the session and service continuity mode of a PDU session, and based on what?"}
+{"id": "core-04", "spec": "23501", "gold": ["5.15.10"], "question": "When must the network run slice-specific authentication and authorization for an S-NSSAI?"}
+{"id": "core-05", "spec": "23501", "gold": ["5.13"], "question": "How does the 5G core support hosting applications close to where the UE attaches, to reduce latency?"}
+{"id": "core-06", "spec": "23501", "gold": ["5.7.5.3"], "question": "How does the UE derive uplink QoS rules from downlink packets marked with an RQI?"}
+{"id": "core-07", "spec": "23501", "gold": ["5.6.13"], "question": "What is a PDU session whose user plane resources are activated on every transition to CM-CONNECTED?"}
+{"id": "core-08", "spec": "23501", "gold": ["5.19.6"], "question": "What can the SMF do to avoid and handle overload?"}
+{"id": "ver-01", "spec": "38300", "gold": ["6.10"], "release": "18", "question": "According to Release 18 of TS 38.300, why can a UE use a bandwidth smaller than the cell bandwidth?"}
+{"id": "ver-02", "spec": "38300", "gold": ["9.2.6"], "release": "18", "question": "In Release 18 TS 38.300, which events trigger random access?"}
+{"id": "ver-03", "spec": "38300", "gold": ["9.2.8"], "release": "18", "question": "In Release 18 TS 38.300, how is beam failure detection configured?"}
+{"id": "ver-04", "spec": "38300", "gold": ["9.2.10"], "release": "18", "question": "In Release 18 TS 38.300, which paging does a UE in RRC_INACTIVE with eDRX monitor?"}
+{"id": "ver-05", "spec": "38300", "gold": ["6.10"], "release": "19", "question": "According to Release 19 of TS 38.300, why can a UE use a bandwidth smaller than the cell bandwidth?"}
+{"id": "ver-06", "spec": "38300", "gold": ["9.2.6"], "release": "19", "question": "In Release 19 TS 38.300, which events trigger random access?"}
+{"id": "ver-07", "spec": "38300", "gold": ["9.2.8"], "release": "19", "question": "In Release 19 TS 38.300, how is beam failure detection configured?"}
+{"id": "ver-08", "spec": "38300", "gold": ["9.2.10"], "release": "19", "question": "In Release 19 TS 38.300, which paging does a UE in RRC_INACTIVE with eDRX monitor?"}
