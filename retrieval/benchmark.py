@@ -62,5 +62,6 @@ def evaluate(retriever, chunks: list[Chunk], questions: list[dict]) -> tuple[dic
         summary[m] = round(float(np.mean([r[m] for r in rows])), 3)
     scoped = [r for r in rows if "wrong_release@5" in r]
     if scoped:
-        summary["wrong_release@5"] = round(float(np.mean([r["wrong_release@5"] for r in scoped])), 3)
+        wrong = [r["wrong_release@5"] for r in scoped]
+        summary["wrong_release@5"] = round(float(np.mean(wrong)), 3)
     return summary, rows

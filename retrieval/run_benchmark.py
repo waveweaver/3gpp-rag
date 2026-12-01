@@ -16,7 +16,7 @@ import pandas as pd
 
 from .benchmark import evaluate, load_questions
 from .corpus import load_or_build
-from .retrievers import BM25, REVISIONS, Dense, Hybrid, Reranked, ReleaseFiltered
+from .retrievers import BM25, REVISIONS, Dense, Hybrid, ReleaseFiltered, Reranked
 
 
 class Precomputed:
@@ -38,6 +38,7 @@ def main() -> None:
     p.add_argument("--dense", default="sentence-transformers/all-mpnet-base-v2,"
                    "att/OTel-Embedding-109M,Qwen/Qwen3-Embedding-0.6B,att/OTel-Embedding-600M")
     p.add_argument("--rerank-depth", type=int, default=20)
+    p.add_argument("--max-seq", type=int, default=256)
     args = p.parse_args()
 
     chunks = load_or_build(Path(args.specs), Path(args.cache))
@@ -64,9 +65,10 @@ def main() -> None:
 
     best_first = None
     for model_id in args.dense.split(","):
-        dense = Dense(model_id, chunks, Path(args.cache))
+        dense = Dense(model_id, chunks, Path(args.cache), max_seq_length=args.max_seq)
         meta[model_id] = {"revision": REVISIONS.get(model_id),
-                          "corpus_encode_seconds": dense.encode_seconds}
+                          "corpus_encode_seconds": dense.encode_seconds,
+                          "max_seq_length": args.max_seq}
         run(dense, plain, "plain")
         hybrid = Hybrid(bm25, dense)
         run(hybrid, plain, "plain")

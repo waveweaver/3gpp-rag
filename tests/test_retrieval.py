@@ -32,12 +32,14 @@ def test_relevance_includes_subclauses_but_not_siblings():
 
 def test_relevance_respects_requested_release():
     q = {"spec": "38300", "gold": ["6.10"], "release": "18"}
-    assert is_relevant(chunk(0, spec="38300", release="18", section="6.10 Bandwidth Adaptation"), q)
-    assert not is_relevant(chunk(1, spec="38300", release="19", section="6.10 Bandwidth Adaptation"), q)
+    ba = "6.10 Bandwidth Adaptation"
+    assert is_relevant(chunk(0, spec="38300", release="18", section=ba), q)
+    assert not is_relevant(chunk(1, spec="38300", release="19", section=ba), q)
 
 
 def test_score_ranking_hand_values():
-    chunks = [chunk(0, section="5.1 Other"), chunk(1, section="5.4.4 SR"), chunk(2, section="5.4.4 SR")]
+    chunks = [chunk(0, section="5.1 Other"), chunk(1, section="5.4.4 SR"),
+              chunk(2, section="5.4.4 SR")]
     q = {"spec": "38321", "gold": ["5.4.4"]}
     s = score_ranking([0, 1, 2], chunks, q)
     assert s["hit@1"] == 0.0 and s["hit@5"] == 1.0

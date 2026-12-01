@@ -51,7 +51,8 @@ class Dense:
     """Sentence-transformers bi-encoder over normalised embeddings (cosine = dot product).
     Corpus embeddings are cached per (model, corpus fingerprint)."""
 
-    def __init__(self, model_id: str, chunks: list[Chunk], cache: Path, batch: int = 16):
+    def __init__(self, model_id: str, chunks: list[Chunk], cache: Path, batch: int = 16,
+                 max_seq_length: int = 256):
         import torch
         from sentence_transformers import SentenceTransformer
 
@@ -59,18 +60,25 @@ class Dense:
         self.name = model_id.split("/")[-1]
         self.model = SentenceTransformer(model_id, revision=REVISIONS.get(model_id),
                                          device="cpu")
-        self.model.max_seq_length = 512
+        # 256 tokens covers most of a 1,500-character chunk (~350 tokens) and keeps CPU
+        # encoding of the corpus to hours rather than a day; see the README.
+        self.model.max_seq_length = max_seq_length
         prompts = getattr(self.model, "prompts", {}) or {}
         self.query_prompt = "query" if prompts.get("query") else None
-        f = cache / f"emb-{self.name}-{fingerprint(chunks)}.npy"
+        f = cache / f"emb-{self.name}-{max_seq_length}-{fingerprint(chunks)}.npy"
         t0 = time.perf_counter()
         if f.exists():
             self.emb = np.load(f)
             self.encode_seconds = None
         else:
-            self.emb = self.model.encode([c.text for c in chunks], batch_size=batch,
-                                         normalize_embeddings=True, show_progress_bar=False,
-                                         convert_to_numpy=True).astype(np.float32)
+            parts = []
+            for i in range(0, len(chunks), 256):
+                parts.append(self.model.encode([c.text for c in chunks[i:i + 256]],
+                                               batch_size=batch, normalize_embeddings=True,
+                                               show_progress_bar=False, convert_to_numpy=True))
+                print(f"  {self.name}: encoded {min(i + 256, len(chunks))}/{len(chunks)} "
+                      f"({time.perf_counter() - t0:.0f} s)", flush=True)
+            self.emb = np.concatenate(parts).astype(np.float32)
             cache.mkdir(parents=True, exist_ok=True)
             np.save(f, self.emb)
             self.encode_seconds = time.perf_counter() - t0
