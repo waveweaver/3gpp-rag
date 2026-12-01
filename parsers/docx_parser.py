@@ -53,12 +53,33 @@ from typing import List, Dict, Optional, Tuple
 
 
 # ── 3GPP version-letter → release-number mapping ──────────────────────────────
-# Source: 3GPP TS numbering convention. Letter advances with each new release.
-# j=17, i=16, h=15, g=14, f=13, e=12, d=11. Unknown letters → "unknown".
-VERSION_TO_RELEASE: Dict[str, str] = {
-    "j": "17", "i": "16", "h": "15", "g": "14",
-    "f": "13", "e": "12", "d": "11", "c": "10",
-}
+# 3GPP version codes are three base-36 characters: major.technical.editorial, where the
+# major version equals the release (e.g. "j40" = 19.4.0 = Rel-19, "ib0" = 18.11.0 = Rel-18).
+# An earlier hand-written table here was off by two releases (it mapped "j" to Rel-17).
+VERSION_CODE_RE = re.compile(r"-([0-9a-z])([0-9a-z])([0-9a-z])(?:\b|_|\s|$)", re.IGNORECASE)
+
+
+def parse_version_code(code: str) -> str:
+    """'j40' -> '19.4.0'."""
+    return ".".join(str(int(c, 36)) for c in code.lower())
+
+
+def _element_text(element) -> str:
+    """Text of a Word XML element, keeping tabs and line breaks as whitespace.
+
+    Clause headings are written "5.4.4<tab>Scheduling Request"; joining only the w:t
+    runs produced "5.4.4Scheduling Request", which broke clause-number matching."""
+    parts: List[str] = []
+    for n in element.iter():
+        tag = n.tag.rsplit("}", 1)[-1]
+        if tag == "t" and n.text:
+            parts.append(n.text)
+        elif tag == "tab":
+            parts.append(" ")
+        elif tag in ("br", "cr"):
+            parts.append("\n")
+    return "".join(parts)
+
 
 # ── Word heading style names used in 3GPP specs ───────────────────────────────
 # Standard Word heading styles (preferred path). Checked via para.style.name.
@@ -151,7 +172,9 @@ class DocxParser:
         Extract the 3GPP release number from a spec filename.
 
         The 3GPP naming convention embeds a version letter immediately after
-        the spec number and a dash, e.g. "38331-j20" → letter "j" → Release 17.
+        the spec number and a dash: the first character of the three-character version
+        code is the major version in base 36, which equals the release, e.g.
+        "38331-j20" → "j" = 19 → Release 19.
 
         Parameters
         ----------
@@ -161,12 +184,11 @@ class DocxParser:
         Returns
         -------
         str
-            Release number string (e.g. "17") or "unknown" if not recognised.
+            Release number string (e.g. "19") or "unknown" if not recognised.
         """
-        m = re.search(r"-([a-z])\d+", Path(filename).stem, re.IGNORECASE)
+        m = VERSION_CODE_RE.search(Path(filename).stem)
         if m:
-            letter = m.group(1).lower()
-            return VERSION_TO_RELEASE.get(letter, "unknown")
+            return str(int(m.group(1), 36))
         return "unknown"
 
     # ── Heading detection ──────────────────────────────────────────────────────
@@ -259,10 +281,7 @@ class DocxParser:
 
             if tag == "p":
                 # ── Extract raw text from all w:t nodes ───────────────────────
-                raw_text = "".join(
-                    n.text for n in element.iter()
-                    if n.tag.endswith("}t") and n.text
-                ).strip()
+                raw_text = _element_text(element).strip()
 
                 if not raw_text:
                     continue
@@ -308,10 +327,7 @@ class DocxParser:
                     for tc in tr:
                         if not tc.tag.endswith("}tc"):
                             continue
-                        cell_text = "".join(
-                            n.text for n in tc.iter()
-                            if n.tag.endswith("}t") and n.text
-                        ).strip()
+                        cell_text = _element_text(tc).strip()
                         if cell_text:
                             cells.append(cell_text)
                     if cells:
@@ -361,13 +377,22 @@ class DocxParser:
         heading    = section["heading"]
         blocks     = section["blocks"]
 
-        # Split each block independently to carry its content_type into every
-        # sub-chunk it produces. Overlap is preserved within each block.
-        flat: List[Tuple[str, str]] = []
+        # Merge consecutive blocks of the same content_type (paragraph breaks kept as
+        # blank lines), then split each run to chunk_size. Splitting every paragraph on its
+        # own produced a median chunk of ~200 characters against a 1,500-character target,
+        # so most chunks carried a single sentence of context. Merging keeps the per-chunk
+        # content_type and lets _split_text prefer paragraph boundaries.
+        runs: List[Tuple[str, str]] = []
         for block in blocks:
-            for part in self._split_text(block["text"]):
+            if runs and runs[-1][1] == block["content_type"]:
+                runs[-1] = (runs[-1][0] + "\n\n" + block["text"], block["content_type"])
+            else:
+                runs.append((block["text"], block["content_type"]))
+        flat: List[Tuple[str, str]] = []
+        for text, content_type in runs:
+            for part in self._split_text(text):
                 if part.strip():
-                    flat.append((part, block["content_type"]))
+                    flat.append((part, content_type))
 
         chunks: List[Dict] = []
         breadcrumb_prefix = f"[{breadcrumb[:MAX_BREADCRUMB_LEN]}]\n"
