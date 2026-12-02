@@ -21,3 +21,4 @@ data/zips/
 
 # Benchmark caches (contain spec text and embeddings)
 data/cache/
+data/run_bench.*

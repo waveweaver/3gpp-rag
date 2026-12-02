@@ -72,17 +72,28 @@ class Dense:
             self.emb = np.load(f)
             self.encode_seconds = None
         else:
-            parts = []
+            # Each block of 256 chunks is saved as it finishes, so a long CPU run that is
+            # interrupted (or runs out of memory) resumes from the last finished block.
+            part_dir = cache / f"{f.stem}.parts"
+            part_dir.mkdir(parents=True, exist_ok=True)
+            parts, resumed = [], False
             for i in range(0, len(chunks), 256):
-                parts.append(self.model.encode([c.text for c in chunks[i:i + 256]],
-                                               batch_size=batch, normalize_embeddings=True,
-                                               show_progress_bar=False, convert_to_numpy=True))
+                pf = part_dir / f"{i:07d}.npy"
+                if pf.exists():
+                    parts.append(np.load(pf))
+                    resumed = True
+                    continue
+                e = self.model.encode([c.text for c in chunks[i:i + 256]], batch_size=batch,
+                                      normalize_embeddings=True, show_progress_bar=False,
+                                      convert_to_numpy=True).astype(np.float32)
+                np.save(pf, e)
+                parts.append(e)
                 print(f"  {self.name}: encoded {min(i + 256, len(chunks))}/{len(chunks)} "
                       f"({time.perf_counter() - t0:.0f} s)", flush=True)
-            self.emb = np.concatenate(parts).astype(np.float32)
-            cache.mkdir(parents=True, exist_ok=True)
+            self.emb = np.concatenate(parts)
             np.save(f, self.emb)
-            self.encode_seconds = time.perf_counter() - t0
+            # a resumed run did not time the whole corpus
+            self.encode_seconds = None if resumed else time.perf_counter() - t0
 
     def search(self, query: str, k: int) -> list[int]:
         q = self.model.encode([query], prompt_name=self.query_prompt, normalize_embeddings=True,
