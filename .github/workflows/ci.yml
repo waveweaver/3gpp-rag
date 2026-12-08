@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest ruff numpy pandas matplotlib rank-bm25 python-docx
       - run: ruff check retrieval tests
-      - run: pytest -q tests
+      - run: python -m pytest -q tests
       - name: No 3GPP specification files are committed
         run: |
           if git ls-files | grep -Ei '\.(docx|doc|pdf|zip)$'; then
