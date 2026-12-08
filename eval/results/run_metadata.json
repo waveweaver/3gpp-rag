@@ -1,0 +1,28 @@
+{
+  "sentence-transformers/all-mpnet-base-v2": {
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+    "corpus_encode_seconds": 153.60966784400006,
+    "max_seq_length": 512
+  },
+  "att/OTel-Embedding-109M": {
+    "revision": "8d2cf994c456fad8a1f5dc30cbe98991395c0edc",
+    "corpus_encode_seconds": 176.84333760999994,
+    "max_seq_length": 512
+  },
+  "Qwen/Qwen3-Embedding-0.6B": {
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "corpus_encode_seconds": 1019.458562869,
+    "max_seq_length": 512
+  },
+  "att/OTel-Embedding-600M": {
+    "revision": "6c00d6ff1d3ea04195fca9b338ea439661a8165e",
+    "corpus_encode_seconds": 1045.9994207739999,
+    "max_seq_length": 512
+  },
+  "att/OTel-Reranker-0.6B": {
+    "revision": "1929e8155d464456af55bb16c31f2faf080d13e9"
+  },
+  "python": "3.13.16",
+  "device": "Tesla T4",
+  "chunks": 5675
+}
